@@ -99,6 +99,28 @@ SPRZEDAWCY: dict[str, Cennik] = {
         "Przy zmianie sprzedawcy grupa taryfowa musi być taka jak dotychczasowa — na inną grupę (np. G12sezON) najpierw zmiana grupy u operatora.",
         "Cennik dla umów zawieranych od 1.10 do 31.12.2026.",
     )),
+    "enea_komfort_2026": Cennik("Enea", 12.19, 0.0, {
+        "G11": {"calodobowa": 0.5000},
+        "G12": {"dzien": 0.5795, "noc": 0.3399},
+        "G12w": {"szczyt": 0.6529, "pozaszczyt": 0.3494},
+        "G12sezON": {"pozostale": 0.5900, "zalecana": 0.3500},
+        "G13active": {"ograniczanie": 0.6500, "pozostale": 0.5000, "pobor": 0.2800},
+    }, oferta="Komfort", cena_do="36 mies.", uwagi=(
+        "Cena energii stała przez 3 lata; opłata handlowa 12,19 zł/mies. netto przy e-fakturze (16,25 zł netto przy papierowej), bez usługi „Elektryk”.",
+        "Przy zmianie sprzedawcy grupa taryfowa musi być taka jak dotychczasowa — na inną grupę (np. G12sezON) najpierw zmiana grupy u operatora.",
+        "Oferta w promocji „100 zł na energię” dla umów zawieranych od 2.11 do 31.12.2026; bonus nie jest wliczony do porównania.",
+    )),
+    "enea_fachowiec_2026": Cennik("Enea", 20.81, 0.0, {
+        "G11": {"calodobowa": 0.5000},
+        "G12": {"dzien": 0.5795, "noc": 0.3399},
+        "G12w": {"szczyt": 0.6529, "pozaszczyt": 0.3494},
+        "G12sezON": {"pozostale": 0.5900, "zalecana": 0.3500},
+        "G13active": {"ograniczanie": 0.6500, "pozostale": 0.5000, "pobor": 0.2800},
+    }, oferta="Fachowiec", cena_do="36 mies.", uwagi=(
+        "ENERGIA+ Fachowiec, wariant Komfortowy (cennik EF36120330_G): ceny energii jak w Komforcie, opłata handlowa 20,81 zł/mies. netto przy e-fakturze (24,88 zł netto przy papierowej), obejmuje pomoc fachowców (do 3 interwencji w roku).",
+        "Wariant Rozszerzony (EF36130330_G) ma te same ceny energii i opłatę o 1 zł netto wyższą (21,81 zł z e-fakturą), a zakres pomocy większy o hydraulika i szklarza.",
+        "Oferta w promocji „100 zł na energię” dla umów zawieranych od 2.11 do 31.12.2026; bonus nie jest wliczony do porównania.",
+    )),
     "tauron_extra_2026": Cennik("Tauron", 6.80, 0.0, {
         "G11": {"calodobowa": 0.5020},
         "G12": {"dzien": 0.5480, "noc": 0.4180},
