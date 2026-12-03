@@ -80,13 +80,6 @@ class Konfiguracja:
 # Katalog ofert kompleksowych. Ceny netto Z AKCYZĄ w cenie (stąd akcyza=0.0); VAT liczony od całości.
 # Oferta bez danej taryfy = brak scenariusza. Kolejność wpisów = kolejność w panelu przy remisie.
 SPRZEDAWCY: dict[str, Cennik] = {
-    "enea_2026_wybor": Cennik("Enea", 10.49, 0.0, {
-        "G11": {"calodobowa": 0.5050},
-        "G12": {"dzien": 0.5900, "noc": 0.3486},
-        "G12w": {"szczyt": 0.5050, "pozaszczyt": 0.5050},
-    }, oferta="prawo wyboru", uwagi=(
-        "Cennik dla klientów, którzy zmieniali sprzedawcę — przed decyzją potwierdź ofertę w Enei.",
-    )),
     "enea_eneopewnosc_2026": Cennik("Enea", 15.94, 0.0, {
         "G11": {"calodobowa": 0.4950},
         "G12": {"dzien": 0.5736, "noc": 0.3365},

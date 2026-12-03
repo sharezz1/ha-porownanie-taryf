@@ -37,15 +37,13 @@ def test_taryfy_i_strefy():
 def test_katalog_sprzedawcow():
     d = {"uklad": "3f", "preset": "enea_2026", "taryfa": "G12", "tanie_g12": [0]}
     assert list(SPRZEDAWCY) == [
-        "enea_2026_wybor", "enea_eneopewnosc_2026", "enea_komfort_2026", "enea_fachowiec_2026", "tauron_extra_2026", "tauron_natura_2026",
+        "enea_eneopewnosc_2026", "enea_komfort_2026", "enea_fachowiec_2026", "tauron_extra_2026", "tauron_natura_2026",
         "pge_taryfowy_gtpa", "energa_podstawowa_2026"]
     assert zbuduj_konfiguracje(d, {}).kompleksowe == SPRZEDAWCY
-    wybor, pewnosc = SPRZEDAWCY["enea_2026_wybor"], SPRZEDAWCY["enea_eneopewnosc_2026"]
-    assert (wybor.nazwa, wybor.oferta, wybor.oplata_mc) == ("Enea", "prawo wyboru", 10.49) and len(wybor.uwagi) == 1
+    pewnosc = SPRZEDAWCY["enea_eneopewnosc_2026"]
     assert (pewnosc.nazwa, pewnosc.oferta, pewnosc.oplata_mc, len(pewnosc.uwagi)) == ("Enea", "EneoPewność", 15.94, 3)
     assert pewnosc.ceny["G12sezON"] == {"pozostale": 0.5841, "zalecana": 0.3465}
     assert pewnosc.ceny["G13active"] == {"ograniczanie": 0.6435, "pozostale": 0.4950, "pobor": 0.2772}
-    assert "G12sezON" not in wybor.ceny and "G13active" not in wybor.ceny
     komfort = SPRZEDAWCY["enea_komfort_2026"]
     assert (komfort.nazwa, komfort.oferta, komfort.oplata_mc, komfort.cena_do) == ("Enea", "Komfort", 12.19, "36 mies.")
     assert komfort.ceny["G12"] == {"dzien": 0.5795, "noc": 0.3399} and komfort.ceny["G13active"]["pobor"] == 0.2800
@@ -60,8 +58,8 @@ def test_katalog_sprzedawcow():
     pge = SPRZEDAWCY["pge_taryfowy_gtpa"]
     assert pge.akcyza == 0.0 and pge.ceny["G11"]["calodobowa"] == 0.6220
     energa = SPRZEDAWCY["energa_podstawowa_2026"]
-    assert [c.cena_do for c in SPRZEDAWCY.values()] == ["", "36 mies.", "36 mies.", "36 mies.", "do 09.2027", "do 09.2029", "", "24 mies."]
-    assert [len(c.znaczniki) for c in SPRZEDAWCY.values()] == [0, 0, 0, 0, 0, 1, 0, 0]
+    assert [c.cena_do for c in SPRZEDAWCY.values()] == ["36 mies.", "36 mies.", "36 mies.", "do 09.2027", "do 09.2029", "", "24 mies."]
+    assert [len(c.znaczniki) for c in SPRZEDAWCY.values()] == [0, 0, 0, 0, 1, 0, 0]
     assert natura.znaczniki == (("realnie taniej", "W 2026 opłata handlowa realnie 0 zł — ok. 30 zł/rok mniej niż w tabeli"),)
     assert energa.ceny["G12"] == {"dzien": 0.6080, "noc": 0.4037} and energa.ceny["G12w"] == {"szczyt": 0.6080, "pozaszczyt": 0.4037}  # jedna cena dla G12 i G12w
 

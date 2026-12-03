@@ -103,13 +103,13 @@ async def test_atrybuty_grup_scenariuszy(hass, wpis, pobierz):
     for suffix, oczekiwane in {
         "pstryk_G11_razem": ("pstryk", "Pstryk", "G11", "Pstryk + G11"),
         "pstryk_G12w_roznica": ("pstryk", "Pstryk", "G12w", "Pstryk + G12w"),
-        "kompleksowa_enea_2026_wybor_G12_razem": ("kompleksowa", "Enea", "G12", "Enea prawo wyboru + G12"),
-        "kompleksowa_enea_2026_wybor_G12w_roznica": ("kompleksowa", "Enea", "G12w", "Enea prawo wyboru + G12w"),
+        "kompleksowa_enea_komfort_2026_G12_razem": ("kompleksowa", "Enea", "G12", "Enea Komfort + G12"),
+        "kompleksowa_enea_komfort_2026_G12w_roznica": ("kompleksowa", "Enea", "G12w", "Enea Komfort + G12w"),
     }.items():
         a = _stan(hass, wpis, "sensor", suffix).attributes
         assert (a["grupa"], a["sprzedawca"], a["taryfa"], a["etykieta"]) == oczekiwane, suffix
-    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G13active_razem") is None  # Enea nie ma G13active
-    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G13active_roznica") is None
+    assert _stan(hass, wpis, "sensor", "kompleksowa_tauron_extra_2026_G13active_razem") is None  # Tauron Extra nie ma G13active
+    assert _stan(hass, wpis, "sensor", "kompleksowa_tauron_extra_2026_G13active_roznica") is None
 
 
 async def test_atrybuty_oferty_i_uwag(hass, wpis, pobierz):
@@ -124,8 +124,8 @@ async def test_atrybuty_oferty_i_uwag(hass, wpis, pobierz):
 
     p = _stan(hass, wpis, "sensor", "pstryk_G12sezON_razem").attributes
     assert (p["oferta"], p["uwagi"]) == ("", [])
-    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G12sezON_razem") is None  # prawo wyboru nie ma G12sezON
-    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G12_razem").attributes["oferta"] == "prawo wyboru"
+    assert _stan(hass, wpis, "sensor", "kompleksowa_tauron_extra_2026_G12sezON_razem") is None  # Tauron Extra nie ma G12sezON
+    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_komfort_2026_G12_razem").attributes["oferta"] == "Komfort"
     assert _stan(hass, wpis, "sensor", "kompleksowa_enea_eneopewnosc_2026_G13active_razem").attributes["taryfa"] == "G13active"
 
 
@@ -137,7 +137,7 @@ async def test_atrybuty_cena_do_znaczniki_taryfy(hass, wpis, pobierz):
     natura = _stan(hass, wpis, "sensor", "kompleksowa_tauron_natura_2026_G12_razem").attributes
     assert natura["cena_do"] == "do 09.2029"
     assert natura["znaczniki"] == [["realnie taniej", "W 2026 opłata handlowa realnie 0 zł — ok. 30 zł/rok mniej niż w tabeli"]]
-    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G12_roznica").attributes["cena_do"] == ""
+    assert _stan(hass, wpis, "sensor", "kompleksowa_pge_taryfowy_gtpa_G12_roznica").attributes["cena_do"] == ""
     pstryk = _stan(hass, wpis, "sensor", "pstryk_G12_razem").attributes
     assert (pstryk["cena_do"], pstryk["znaczniki"]) == ("", [])
     assert pstryk["taryfy"] == ["G11", "G12", "G12w", "G12sezON", "G13active"]
@@ -170,7 +170,7 @@ async def test_wlasny_cennik_to_grupa_kompleksowa(hass, wpis, pobierz):
 
     a = _stan(hass, wpis, "sensor", "cennik_G12_razem").attributes
     assert (a["grupa"], a["sprzedawca"], a["taryfa"], a["etykieta"]) == ("kompleksowa", "X", "G12", "X + G12")
-    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G12_razem").attributes["sprzedawca"] == "Enea"  # oba naraz
+    assert _stan(hass, wpis, "sensor", "kompleksowa_enea_komfort_2026_G12_razem").attributes["sprzedawca"] == "Enea"  # oba naraz
 
 
 async def test_select_przelicza_bez_api(hass, wpis, pobierz):
@@ -292,8 +292,8 @@ async def test_encje_v03_oferty_kompleksowej_znikaja_po_aktualizacji(hass, hass_
         await _setup(hass, wpis)
 
     assert all(rejestr.async_get_entity_id("sensor", DOMAIN, uid) is None for uid in stare)
-    assert _eid(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G12_razem")
-    assert _eid(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G12_roznica")
+    assert _eid(hass, wpis, "sensor", "kompleksowa_enea_komfort_2026_G12_razem")
+    assert _eid(hass, wpis, "sensor", "kompleksowa_enea_komfort_2026_G12_roznica")
     assert not [e for e in rejestr.entities.values() if e.unique_id.endswith("_kompleksowa_G12_razem")]
 
 
@@ -327,8 +327,8 @@ async def test_atrybuty_cen_oferty_kompleksowej(hass, wpis, pobierz):
     assert a["stawki_dystrybucji"] == {"pozostale": 0.3214, "zalecana": 0.1348}
     assert a["oplaty_dystrybucji_mc"] == {"sieciowa": 14.56, "abonament": 3.84, "mocowa": 24.05}
     assert "srednia_cena_energii" not in a
-    r = _stan(hass, wpis, "sensor", "kompleksowa_enea_2026_wybor_G12_roznica").attributes
-    assert r["id_oferty"] == "enea_2026_wybor"
+    r = _stan(hass, wpis, "sensor", "kompleksowa_enea_komfort_2026_G12_roznica").attributes
+    assert r["id_oferty"] == "enea_komfort_2026"
 
 
 async def test_atrybuty_cen_wlasnego_cennika(hass, wpis, pobierz):

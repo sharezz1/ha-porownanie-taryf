@@ -97,7 +97,7 @@ Zmiana okresu przelicza wynik z danych zapisanych lokalnie, **bez zapytań do AP
 | `<scenariusz> — różnica względem obecnej` | `razem` scenariusza minus `razem` obecnego. **Dodatnia = drożej niż obecnie**, ujemna = taniej. Nie ma jej dla scenariusza obecnego. |
 | `kWh w tanich godzinach` / `kWh w drogich godzinach` | Zużycie w tanich i w pozostałych strefach obecnej taryfy (kWh). |
 
-Scenariusze to *Pstryk + G11*, *Pstryk + G12*, *Pstryk + G12w*, *Pstryk + G12sezON*, *Pstryk + G13active*, wbudowane oferty kompleksowe (patrz „Oferty kompleksowe”): *Enea prawo wyboru + G11 / G12 / G12w*, *Enea EneoPewność + G11 / G12 / G12w / G12sezON / G13active*, *Enea Komfort + G11 / G12 / G12w / G12sezON / G13active*, *Enea Fachowiec + G11 / G12 / G12w / G12sezON / G13active*, *Tauron Twój Extra Elektryk 24H + G11 / G12 / G12w*, *Tauron Energia dla natury i pszczół + G11 / G12 / G12w*, *PGE cennik taryfowy + G11 / G12 / G12w*, *Energa Podstawowa 2 lata + G11 / G12 / G12w* oraz, jeśli zdefiniujesz własny cennik, `<nazwa cennika> + <taryfa>` dla taryf z kompletem cen.
+Scenariusze to *Pstryk + G11*, *Pstryk + G12*, *Pstryk + G12w*, *Pstryk + G12sezON*, *Pstryk + G13active*, wbudowane oferty kompleksowe (patrz „Oferty kompleksowe”): *Enea EneoPewność + G11 / G12 / G12w / G12sezON / G13active*, *Enea Komfort + G11 / G12 / G12w / G12sezON / G13active*, *Enea Fachowiec + G11 / G12 / G12w / G12sezON / G13active*, *Tauron Twój Extra Elektryk 24H + G11 / G12 / G12w*, *Tauron Energia dla natury i pszczół + G11 / G12 / G12w*, *PGE cennik taryfowy + G11 / G12 / G12w*, *Energa Podstawowa 2 lata + G11 / G12 / G12w* oraz, jeśli zdefiniujesz własny cennik, `<nazwa cennika> + <taryfa>` dla taryf z kompletem cen.
 
 **Atrybuty sensorów** (nazwy bez polskich znaków, wygodne w szablonach):
 
@@ -110,7 +110,7 @@ Scenariusze to *Pstryk + G11*, *Pstryk + G12*, *Pstryk + G12w*, *Pstryk + G12sez
 | `etykieta` | Czytelna nazwa scenariusza, np. `Pstryk + G12` albo `Enea EneoPewność + G12`. |
 | `grupa` | `pstryk` (sprzedaż dynamiczna) albo `kompleksowa` (oferta kompleksowa, także własny cennik). |
 | `sprzedawca` | Nazwa sprzedawcy: `Pstryk`, `Enea` albo nazwa własnego cennika. |
-| `oferta` | Nazwa oferty: `prawo wyboru`, `EneoPewność`, `Komfort` albo `Fachowiec` (Enea); pusta dla Pstryk i własnego cennika. |
+| `oferta` | Nazwa oferty: `EneoPewność`, `Komfort` albo `Fachowiec` (Enea); pusta dla Pstryk i własnego cennika. |
 | `uwagi` | Lista uwag do oferty (warunki, ważność cennika); pusta dla Pstryk i własnego cennika. |
 | `id_oferty` | Klucz oferty z katalogu (np. `enea_eneopewnosc_2026`), `cennik` dla własnego cennika, pusty dla Pstryk (sensory `razem` i `roznica`). |
 | `cena_do` | Do kiedy oferta gwarantuje stałą cenę (np. `36 mies.`, `do 09.2027`); pusty dla ofert bez gwarancji, Pstryk i własnego cennika. |
@@ -141,21 +141,11 @@ Sensory „kWh” mają tylko `okres_od`, `okres_do`, `pokrycie` i `dane_z`.
 
 Obok scenariuszy Pstryk integracja ma wbudowany katalog ofert kompleksowych (**Enea**, **Tauron**, **PGE**, **Energa**). To wydanie dodaje oferty dla obszaru **Enea Operator**; kolejne obszary są w przygotowaniu. Ceny w katalogu są netto **z akcyzą**; VAT jest doliczany do całości.
 
+**0.8.2:** do katalogu doszły oferty „Komfort” i „ENERGIA+ Fachowiec”, a wycofana z oferty Enei „prawo wyboru” została usunięta — encje `kompleksowa_enea_2026_wybor_*` znikają po aktualizacji; zaktualizuj odwołania w automatyzacjach i kartach.
+
 **0.6.1:** poprawka — akcyza PGE i własnego cennika wchodzi do podstawy VAT.
 
-**1. „Prawo wyboru” (`enea_2026_wybor`)** — taryfa dla klienta, który zmienił sprzedawcę i wraca do Enei, 2026: opłata handlowa 10,49 zł/mc netto.
-
-| Taryfa | Ceny energii (zł/kWh netto, z akcyzą) |
-|---|---|
-| G11 | 0,5050 |
-| G12 | dzień 0,5900 · noc 0,3486 |
-| G12w | szczyt 0,5050 · pozaszczyt 0,5050 |
-
-- **Źródło:** „Taryfa dla energii elektrycznej dla klientów z grup taryfowych G korzystających z prawa wyboru sprzedawcy”, Zarządzenie Dyr. Dep. Sprzedaży Enea S.A. nr 558/2025 z 16.12.2025, od 1.01.2026 (`https://www.enea.pl/media/6823/taryfa-g-tpapdf.pdf`). To cennik handlowy, nie zatwierdzany przez URE; nie sprawdzono, czy nowemu klientowi Enea zaproponuje właśnie ten cennik, a nie taryfę URE lub ofertę rynkową. Potwierdź w Enei.
-- Nie obejmuje G12sezON ani G13active, więc nie ma scenariuszy *prawo wyboru + G12sezON* ani *+ G13active* (brak encji i brak błędu).
-- W G12w cena energii Enei jest taka sama w szczycie i poza szczytem; zysk z G12w wynika wtedy wyłącznie z dystrybucji.
-
-**2. „EneoPewność” (`enea_eneopewnosc_2026`)** — oferta rynkowa Enei, cennik dla umów zawieranych od 1.10 do 31.12.2026, opłata handlowa 15,94 zł/mc netto.
+**1. „EneoPewność” (`enea_eneopewnosc_2026`)** — oferta rynkowa Enei, cennik dla umów zawieranych od 1.10 do 31.12.2026, opłata handlowa 15,94 zł/mc netto.
 
 | Taryfa | Ceny energii (zł/kWh netto, z akcyzą) |
 |---|---|
@@ -170,7 +160,7 @@ Obok scenariuszy Pstryk integracja ma wbudowany katalog ofert kompleksowych (**E
 - **Ważność cennika:** obowiązuje dla umów zawieranych od 1.10 do 31.12.2026, ceny są stałe przez 36 miesięcy.
 - **Źródło:** Cennik oferty EneoPewność 36 miesięcy (nr EP36010330_G) i Regulamin oferty z 1.10.2026, `https://www.enea.pl/eneopewnosc`. To oferta rynkowa; przed decyzją potwierdź warunki w Enei.
 
-**2a. „Komfort” (`enea_komfort_2026`)** — oferta rynkowa Enei, umowy zawierane od 2.11 do 31.12.2026, opłata handlowa 12,19 zł/mc netto (e-faktura; 16,25 zł netto przy papierowej), bez usługi „Elektryk”.
+**2. „Komfort” (`enea_komfort_2026`)** — oferta rynkowa Enei, umowy zawierane od 2.11 do 31.12.2026, opłata handlowa 12,19 zł/mc netto (e-faktura; 16,25 zł netto przy papierowej), bez usługi „Elektryk”.
 
 | Taryfa | Ceny energii (zł/kWh netto, z akcyzą) |
 |---|---|
@@ -182,11 +172,11 @@ Obok scenariuszy Pstryk integracja ma wbudowany katalog ofert kompleksowych (**E
 
 - Cena energii stała przez **36 miesięcy**; warunek grupy taryfowej jak w EneoPewność. **Źródło:** `https://www.enea.pl/enea-komfort`. Bonus 100 zł z promocji nie jest wliczony.
 
-**2b. „ENERGIA+ Fachowiec” (`enea_fachowiec_2026`)** — oferta rynkowa Enei, umowy zawierane od 2.11 do 31.12.2026. Ceny energii takie same jak w Komforcie; opłata handlowa 20,81 zł/mc netto z e-fakturą (24,88 zł netto przy papierowej) w wariancie Komfortowym, który obejmuje do 3 interwencji fachowców w roku. Wariant Rozszerzony (hydraulik, szklarz) kosztuje o 1 zł netto więcej (21,81 zł) przy tych samych cenach energii — w katalogu jest wariant Komfortowy.
+**3. „ENERGIA+ Fachowiec” (`enea_fachowiec_2026`)** — oferta rynkowa Enei, umowy zawierane od 2.11 do 31.12.2026. Ceny energii takie same jak w Komforcie; opłata handlowa 20,81 zł/mc netto z e-fakturą (24,88 zł netto przy papierowej) w wariancie Komfortowym, który obejmuje do 3 interwencji fachowców w roku. Wariant Rozszerzony (hydraulik, szklarz) kosztuje o 1 zł netto więcej (21,81 zł) przy tych samych cenach energii — w katalogu jest wariant Komfortowy.
 
 - Cena energii stała przez **36 miesięcy**. **Źródło:** cenniki EF36120330_G i EF36130330_G, `https://www.enea.pl/fachowiec`. Bonus 100 zł nie jest wliczony.
 
-**3. „Twój Extra Elektryk 24H” (`tauron_extra_2026`)** — oferta Taurona dla klientów poza obszarem TAURON Dystrybucja (m.in. obszar Enea Operator), umowę trzeba zawrzeć od 1.10 do **31.10.2026**, ceny i stawki stałe do **30.09.2027**; opłata handlowa 6,80 zł/mc netto (8,36 zł brutto).
+**4. „Twój Extra Elektryk 24H” (`tauron_extra_2026`)** — oferta Taurona dla klientów poza obszarem TAURON Dystrybucja (m.in. obszar Enea Operator), umowę trzeba zawrzeć od 1.10 do **31.10.2026**, ceny i stawki stałe do **30.09.2027**; opłata handlowa 6,80 zł/mc netto (8,36 zł brutto).
 
 | Taryfa | Ceny energii (zł/kWh netto, z akcyzą) |
 |---|---|
@@ -198,7 +188,7 @@ Obok scenariuszy Pstryk integracja ma wbudowany katalog ofert kompleksowych (**E
 - **Źródło:** Cennik „Prąd z Twoim Extra Elektrykiem 24H” (Q4 2026), `https://www.tauron.pl/-/media/offer-documents/produkty/2026/10-2026/twoj-extra-elektryk/exp/EE-GD-GSC-B-Extra-E24D-TS-Ek-1-q4.ashx`; lejek zamówienia: `https://www.tauron.pl/dla-domu/prad/zmiensprzedawce/lejek?offer=elektryk_extra&contract=1`.
 - Akcyza: cennik nie wymienia jej wprost; przyjęto, że ceny netto zawierają akcyzę (brutto = netto × 1,23) — do potwierdzenia u sprzedawcy.
 
-**4. „Energia dla natury i pszczół” (`tauron_natura_2026`)** — oferta Taurona (z certyfikatem pochodzenia energii z OZE), umowę zawrzeć do **31.10.2026**, ceny i stawki stałe do **30.09.2029**; opłata handlowa **0 zł/mc do 31.12.2026, od 1.01.2027 — 25,61 zł/mc netto**.
+**5. „Energia dla natury i pszczół” (`tauron_natura_2026`)** — oferta Taurona (z certyfikatem pochodzenia energii z OZE), umowę zawrzeć do **31.10.2026**, ceny i stawki stałe do **30.09.2029**; opłata handlowa **0 zł/mc do 31.12.2026, od 1.01.2027 — 25,61 zł/mc netto**.
 
 | Taryfa | Ceny energii (zł/kWh netto, z akcyzą) |
 |---|---|
@@ -210,7 +200,7 @@ Obok scenariuszy Pstryk integracja ma wbudowany katalog ofert kompleksowych (**E
 - Kara za wcześniejsze wypowiedzenie: maks. 94,50 zł.
 - **Źródło:** Cennik „Energia dla natury i pszczół” (Q4 2026), `https://www.tauron.pl/-/media/offer-documents/produkty/2026/10-2026/energia-dla-natury-i-pszczol/exp/EE-GD-GSC-B-eCert-ule-TS-Ek-3-q4.ashx`; lejek: `https://www.tauron.pl/dla-domu/prad/zmiensprzedawce/lejek?offer=pszczoly_natura&contract=3`.
 
-**5. „Cennik taryfowy” GT-PA (`pge_taryfowy_gtpa`)** — cennik taryfowy PGE Obrót dla odbiorców z grup G korzystających z prawa wyboru sprzedawcy (obszary: Enea Operator, Energa-Operator, TAURON Dystrybucja; w obszarze PGE Dystrybucja PGE ma inne ceny), obowiązuje od 1.08.2025, bezterminowy — **bez gwarancji stałości cen**; opłata handlowa 9,99 zł/mc netto (12,29 zł brutto).
+**6. „Cennik taryfowy” GT-PA (`pge_taryfowy_gtpa`)** — cennik taryfowy PGE Obrót dla odbiorców z grup G korzystających z prawa wyboru sprzedawcy (obszary: Enea Operator, Energa-Operator, TAURON Dystrybucja; w obszarze PGE Dystrybucja PGE ma inne ceny), obowiązuje od 1.08.2025, bezterminowy — **bez gwarancji stałości cen**; opłata handlowa 9,99 zł/mc netto (12,29 zł brutto).
 
 | Taryfa | Ceny energii (zł/kWh netto, z akcyzą) |
 |---|---|
@@ -221,7 +211,7 @@ Obok scenariuszy Pstryk integracja ma wbudowany katalog ofert kompleksowych (**E
 - Uwaga na konwencję: cennik podaje ceny bez akcyzy — do tabeli doliczono akcyzę 0,005 zł/kWh (jest w podstawie VAT, np. G11 brutto (0,6170 + 0,005) · 1,23 = 0,7651), więc, jak w pozostałych ofertach katalogu, ceny są z akcyzą. Grupa G12N z cennika PGE nie ma odpowiednika u Enea Operator — pomijana.
 - **Źródło:** Cennik taryfowy GT-PA (od 1.08.2025), `https://www.pge-obrot.pl/content/download/f9c840579ac156bf0860aefc6f0c846a/file/cennik-taryfowy-gtpa-082025.pdf`; lista OSD dla umowy kompleksowej: `https://www.pge-obrot.pl/content/download/f7dc6a2d2dc57624a76988b2dee26604/file/lista-operatorow-01.02.2026.pdf`.
 
-**6. „Podstawowa 2 lata” (`energa_podstawowa_2026`)** — oferta Energi: umowę można zawrzeć do **31.12.2026**, stałe warunki przez **24 miesiące**; opłata handlowa 16,99 zł/mc netto (20,90 zł/mc brutto z e-fakturą; 25,90 zł brutto z fakturą papierową). Jedna cena dla G12 i G12w.
+**7. „Podstawowa 2 lata” (`energa_podstawowa_2026`)** — oferta Energi: umowę można zawrzeć do **31.12.2026**, stałe warunki przez **24 miesiące**; opłata handlowa 16,99 zł/mc netto (20,90 zł/mc brutto z e-fakturą; 25,90 zł brutto z fakturą papierową). Jedna cena dla G12 i G12w.
 
 | Taryfa | Ceny energii (zł/kWh netto, z akcyzą) |
 |---|---|
@@ -235,7 +225,7 @@ Obok scenariuszy Pstryk integracja ma wbudowany katalog ofert kompleksowych (**E
 Pozostałe informacje:
 
 - Scenariusze katalogowe mają `grupa` = `kompleksowa`, `sprzedawca` = nazwa sprzedawcy (`Enea`, `Tauron`, `PGE`, `Energa`), a oferty rozróżnia atrybut `oferta` i klucz scenariusza. Własny cennik ma tę samą `grupę`, `sprzedawca` to jego nazwa, a `oferta` jest pusta; wszystkie mogą występować jednocześnie.
-- Ważność cenników: „prawo wyboru” — 2026; „EneoPewność” — umowy od 1.10 do 31.12.2026; „Komfort” i „Fachowiec” — umowy od 2.11 do 31.12.2026; „Twój Extra Elektryk 24H” i „Energia dla natury i pszczół” — umowy do 31.10.2026; „Podstawowa 2 lata” — umowy do 31.12.2026; „Cennik taryfowy” PGE — bezterminowy.
+- Ważność cenników: „EneoPewność” — umowy od 1.10 do 31.12.2026; „Komfort” i „Fachowiec” — umowy od 2.11 do 31.12.2026; „Twój Extra Elektryk 24H” i „Energia dla natury i pszczół” — umowy do 31.10.2026; „Podstawowa 2 lata” — umowy do 31.12.2026; „Cennik taryfowy” PGE — bezterminowy.
 
 **Aktualizacja z v0.3: zmiana nazw encji oferty kompleksowej.** Klucz scenariusza zawiera teraz identyfikator oferty: `kompleksowa_G12` zmienił się na `kompleksowa_enea_2026_wybor_G12` (i analogicznie dla G11, G12w, oraz encji `razem` i `roznica`). Po aktualizacji stare encje oferty Enea znikają z rejestru, a w ich miejsce powstają nowe, z nowymi identyfikatorami. **Zaktualizuj automatyzacje, szablony i karty, które odwoływały się do starych encji**. Encje Pstryk i własnego cennika zostają bez zmian.
 
@@ -423,7 +413,7 @@ Changing the period recalculates from locally stored data, **without any API cal
 | `<scenario> — difference vs current` | The scenario's `total` minus the current scenario's `total`. **Positive = more expensive than now**, negative = cheaper. Not created for the current scenario. |
 | `kWh in cheap hours` / `kWh in expensive hours` | Consumption in the cheap and in the remaining zones of the current tariff (kWh). |
 
-The scenarios are *Pstryk + G11*, *Pstryk + G12*, *Pstryk + G12w*, *Pstryk + G12sezON*, *Pstryk + G13active*, the built-in comprehensive offers (see "Comprehensive offers"): *Enea prawo wyboru + G11 / G12 / G12w*, *Enea EneoPewność + G11 / G12 / G12w / G12sezON / G13active*, *Enea Komfort + G11 / G12 / G12w / G12sezON / G13active*, *Enea Fachowiec + G11 / G12 / G12w / G12sezON / G13active*, *Tauron Twój Extra Elektryk 24H + G11 / G12 / G12w*, *Tauron Energia dla natury i pszczół + G11 / G12 / G12w*, *PGE cennik taryfowy + G11 / G12 / G12w*, *Energa Podstawowa 2 lata + G11 / G12 / G12w* and, if you define an own price list, `<price list name> + <tariff>` for the tariffs with a complete set of prices.
+The scenarios are *Pstryk + G11*, *Pstryk + G12*, *Pstryk + G12w*, *Pstryk + G12sezON*, *Pstryk + G13active*, the built-in comprehensive offers (see "Comprehensive offers"): *Enea EneoPewność + G11 / G12 / G12w / G12sezON / G13active*, *Enea Komfort + G11 / G12 / G12w / G12sezON / G13active*, *Enea Fachowiec + G11 / G12 / G12w / G12sezON / G13active*, *Tauron Twój Extra Elektryk 24H + G11 / G12 / G12w*, *Tauron Energia dla natury i pszczół + G11 / G12 / G12w*, *PGE cennik taryfowy + G11 / G12 / G12w*, *Energa Podstawowa 2 lata + G11 / G12 / G12w* and, if you define an own price list, `<price list name> + <tariff>` for the tariffs with a complete set of prices.
 
 **Sensor attributes** (names are ASCII, convenient in templates):
 
@@ -436,7 +426,7 @@ The scenarios are *Pstryk + G11*, *Pstryk + G12*, *Pstryk + G12w*, *Pstryk + G12
 | `etykieta` | Readable scenario name, e.g. `Pstryk + G12` or `Enea EneoPewność + G12`. |
 | `grupa` | `pstryk` (dynamic sales) or `kompleksowa` (comprehensive offer, own price list included). |
 | `sprzedawca` | Seller name: `Pstryk`, `Enea` or the name of your own price list. |
-| `oferta` | Offer name: `prawo wyboru`, `EneoPewność`, `Komfort` or `Fachowiec` (Enea); empty for Pstryk and an own price list. |
+| `oferta` | Offer name: `EneoPewność`, `Komfort` or `Fachowiec` (Enea); empty for Pstryk and an own price list. |
 | `uwagi` | List of notes on the offer (conditions, price list validity); empty for Pstryk and an own price list. |
 | `id_oferty` | Catalogue offer key (e.g. `enea_eneopewnosc_2026`), `cennik` for the own price list, empty for Pstryk (`total` and `difference` sensors). |
 | `cena_do` | Until when the offer guarantees a fixed price (e.g. `36 mies.`, `do 09.2027`); empty for offers without a guarantee, Pstryk and an own price list. |
@@ -467,21 +457,11 @@ The "kWh" sensors only have `okres_od`, `okres_do`, `pokrycie` and `dane_z`.
 
 Besides the Pstryk scenarios the integration has a built-in catalogue of comprehensive offers (**Enea**, **Tauron**, **PGE**, **Energa**). This release adds offers for the **Enea Operator** area; more areas are in preparation. All prices are net **including excise duty**; VAT is added to the whole.
 
+**0.8.2:** the "Komfort" and "ENERGIA+ Fachowiec" offers were added to the catalogue, and Enea's withdrawn "prawo wyboru" offer was removed — the `kompleksowa_enea_2026_wybor_*` entities disappear after the update; update references in automations and cards.
+
 **0.6.1:** fix — excise duty for PGE and the own price list is part of the VAT base.
 
-**1. "Prawo wyboru" ("right to choose", `enea_2026_wybor`)** — the tariff for a customer who switched seller and returns to Enea, 2026: trading fee 10.49 PLN/month net.
-
-| Tariff | Energy prices (PLN/kWh net, excise included) |
-|---|---|
-| G11 | 0.5050 |
-| G12 | day 0.5900 · night 0.3486 |
-| G12w | peak 0.5050 · off-peak 0.5050 |
-
-- **Source:** "Tariff for electricity for customers of the G tariff groups using the right to choose a seller" (Polish title: "Taryfa dla energii elektrycznej dla klientów z grup taryfowych G korzystających z prawa wyboru sprzedawcy"), Enea S.A. order no. 558/2025 of 16 Dec 2025, in force from 1 Jan 2026 (`https://www.enea.pl/media/6823/taryfa-g-tpapdf.pdf`). It is a commercial price list not approved by the regulator (URE); it has not been verified whether Enea would offer a returning customer this price list rather than the URE tariff or a market offer. Confirm with Enea.
-- It covers neither G12sezON nor G13active, so there are no *prawo wyboru + G12sezON* or *+ G13active* scenarios (no entity and no error).
-- Under G12w Enea's energy price is the same in peak and off-peak; the gain from G12w then comes from distribution alone.
-
-**2. "EneoPewność" (`enea_eneopewnosc_2026`)** — Enea's market offer, a price list for contracts signed from 1 Oct to 31 Dec 2026, trading fee 15.94 PLN/month net.
+**1. "EneoPewność" (`enea_eneopewnosc_2026`)** — Enea's market offer, a price list for contracts signed from 1 Oct to 31 Dec 2026, trading fee 15.94 PLN/month net.
 
 | Tariff | Energy prices (PLN/kWh net, excise included) |
 |---|---|
@@ -496,7 +476,7 @@ Besides the Pstryk scenarios the integration has a built-in catalogue of compreh
 - **Price list validity:** it applies to contracts signed from 1 Oct to 31 Dec 2026, with prices fixed for 36 months.
 - **Source:** the EneoPewność 36-month price list (no. EP36010330_G) and the offer's terms of 1 Oct 2026, `https://www.enea.pl/eneopewnosc`. It is a market offer; confirm the terms with Enea before deciding.
 
-**2a. "Komfort" (`enea_komfort_2026`)** — Enea's market offer, contracts signed from 2 Nov to 31 Dec 2026, trading fee 12.19 PLN/month net (e-invoice; 16.25 PLN net on paper), no "Elektryk" service.
+**2. "Komfort" (`enea_komfort_2026`)** — Enea's market offer, contracts signed from 2 Nov to 31 Dec 2026, trading fee 12.19 PLN/month net (e-invoice; 16.25 PLN net on paper), no "Elektryk" service.
 
 | Tariff | Energy prices (PLN/kWh net, excise included) |
 |---|---|
@@ -508,11 +488,11 @@ Besides the Pstryk scenarios the integration has a built-in catalogue of compreh
 
 - The energy price is fixed for **36 months**; the tariff-group condition is the same as for EneoPewność. **Source:** `https://www.enea.pl/enea-komfort`. The PLN 100 promotional bonus is not included.
 
-**2b. "ENERGIA+ Fachowiec" (`enea_fachowiec_2026`)** — Enea's market offer, contracts signed from 2 Nov to 31 Dec 2026. Energy prices are the same as in Komfort; the trading fee is 20.81 PLN/month net with an e-invoice (24.88 PLN net on paper) in the Komfortowy variant, which covers up to 3 handyman call-outs a year. The Rozszerzony variant (plumber, glazier) costs 1 PLN net more (21.81 PLN) at the same energy prices — the catalogue holds the Komfortowy variant.
+**3. "ENERGIA+ Fachowiec" (`enea_fachowiec_2026`)** — Enea's market offer, contracts signed from 2 Nov to 31 Dec 2026. Energy prices are the same as in Komfort; the trading fee is 20.81 PLN/month net with an e-invoice (24.88 PLN net on paper) in the Komfortowy variant, which covers up to 3 handyman call-outs a year. The Rozszerzony variant (plumber, glazier) costs 1 PLN net more (21.81 PLN) at the same energy prices — the catalogue holds the Komfortowy variant.
 
 - The energy price is fixed for **36 months**. **Source:** price lists EF36120330_G and EF36130330_G, `https://www.enea.pl/fachowiec`. The PLN 100 bonus is not included.
 
-**3. "Twój Extra Elektryk 24H" (Extra Electrician 24H, `tauron_extra_2026`)** — a Tauron offer for customers outside the TAURON Dystrybucja area (the Enea Operator area included); the contract must be signed from 1 to **31 Oct 2026**, prices and rates are fixed until **30 Sep 2027**; trading fee 6.80 PLN/month net (8.36 PLN gross).
+**4. "Twój Extra Elektryk 24H" (Extra Electrician 24H, `tauron_extra_2026`)** — a Tauron offer for customers outside the TAURON Dystrybucja area (the Enea Operator area included); the contract must be signed from 1 to **31 Oct 2026**, prices and rates are fixed until **30 Sep 2027**; trading fee 6.80 PLN/month net (8.36 PLN gross).
 
 | Tariff | Energy prices (PLN/kWh net, excise included) |
 |---|---|
@@ -524,7 +504,7 @@ Besides the Pstryk scenarios the integration has a built-in catalogue of compreh
 - **Source:** the "Prąd z Twoim Extra Elektrykiem 24H" price list (Q4 2026), `https://www.tauron.pl/-/media/offer-documents/produkty/2026/10-2026/twoj-extra-elektryk/exp/EE-GD-GSC-B-Extra-E24D-TS-Ek-1-q4.ashx`; sales funnel: `https://www.tauron.pl/dla-domu/prad/zmiensprzedawce/lejek?offer=elektryk_extra&contract=1`.
 - Excise duty is not stated explicitly in the price list; the net prices are assumed to include it (gross = net × 1.23) — to be confirmed with the seller.
 
-**4. "Energia dla natury i pszczół" (Energy for Nature and Bees, `tauron_natura_2026`)** — a Tauron offer (with a renewable-energy-origin certificate); the contract must be signed by **31 Oct 2026**, prices and rates are fixed until **30 Sep 2029**; trading fee **0 PLN/month until 31 Dec 2026, then 25.61 PLN/month net from 1 Jan 2027**.
+**5. "Energia dla natury i pszczół" (Energy for Nature and Bees, `tauron_natura_2026`)** — a Tauron offer (with a renewable-energy-origin certificate); the contract must be signed by **31 Oct 2026**, prices and rates are fixed until **30 Sep 2029**; trading fee **0 PLN/month until 31 Dec 2026, then 25.61 PLN/month net from 1 Jan 2027**.
 
 | Tariff | Energy prices (PLN/kWh net, excise included) |
 |---|---|
@@ -536,7 +516,7 @@ Besides the Pstryk scenarios the integration has a built-in catalogue of compreh
 - Early-termination fee: up to 94.50 PLN.
 - **Source:** the "Energia dla natury i pszczół" price list (Q4 2026), `https://www.tauron.pl/-/media/offer-documents/produkty/2026/10-2026/energia-dla-natury-i-pszczol/exp/EE-GD-GSC-B-eCert-ule-TS-Ek-3-q4.ashx`; sales funnel: `https://www.tauron.pl/dla-domu/prad/zmiensprzedawce/lejek?offer=pszczoly_natura&contract=3`.
 
-**5. "Cennik taryfowy" GT-PA (`pge_taryfowy_gtpa`)** — PGE Obrót's tariff price list for G-group customers using the right to choose a seller (areas: Enea Operator, Energa-Operator, TAURON Dystrybucja; in the PGE Dystrybucja area PGE has different prices), in force since 1 Aug 2025, open-ended — **no price-stability guarantee**; trading fee 9.99 PLN/month net (12.29 PLN gross).
+**6. "Cennik taryfowy" GT-PA (`pge_taryfowy_gtpa`)** — PGE Obrót's tariff price list for G-group customers using the right to choose a seller (areas: Enea Operator, Energa-Operator, TAURON Dystrybucja; in the PGE Dystrybucja area PGE has different prices), in force since 1 Aug 2025, open-ended — **no price-stability guarantee**; trading fee 9.99 PLN/month net (12.29 PLN gross).
 
 | Tariff | Energy prices (PLN/kWh net, excise included) |
 |---|---|
@@ -547,7 +527,7 @@ Besides the Pstryk scenarios the integration has a built-in catalogue of compreh
 - Mind the convention: the price list quotes prices without excise — 0.005 PLN/kWh was added to the table (excise is in the VAT base, e.g. G11 gross (0.6170 + 0.005) · 1.23 = 0.7651), so, as with the other catalogue offers, prices include excise. The G12N group from PGE's list has no Enea Operator counterpart and is skipped.
 - **Source:** the GT-PA tariff price list (since 1 Aug 2025), `https://www.pge-obrot.pl/content/download/f9c840579ac156bf0860aefc6f0c846a/file/cennik-taryfowy-gtpa-082025.pdf`; the list of DSOs covered by the comprehensive contract: `https://www.pge-obrot.pl/content/download/f7dc6a2d2dc57624a76988b2dee26604/file/lista-operatorow-01.02.2026.pdf`.
 
-**6. "Podstawowa 2 lata" (Basic 2 years, `energa_podstawowa_2026`)** — an Energa offer: the contract can be signed until **31 Dec 2026**, terms are fixed for **24 months**; trading fee 16.99 PLN/month net (20.90 PLN/month gross with e-invoicing; 25.90 PLN gross with a paper invoice). One price for both G12 and G12w.
+**7. "Podstawowa 2 lata" (Basic 2 years, `energa_podstawowa_2026`)** — an Energa offer: the contract can be signed until **31 Dec 2026**, terms are fixed for **24 months**; trading fee 16.99 PLN/month net (20.90 PLN/month gross with e-invoicing; 25.90 PLN gross with a paper invoice). One price for both G12 and G12w.
 
 | Tariff | Energy prices (PLN/kWh net, excise included) |
 |---|---|
@@ -561,7 +541,7 @@ Besides the Pstryk scenarios the integration has a built-in catalogue of compreh
 Other notes:
 
 - Catalogue scenarios have `grupa` = `kompleksowa`, `sprzedawca` = the seller's name (`Enea`, `Tauron`, `PGE`, `Energa`), and the offers are told apart by the `oferta` attribute and the scenario key. An own price list has the same `grupa`, its name as `sprzedawca` and an empty `oferta`; all of them can exist at once.
-- Price list validity: "prawo wyboru" — 2026; "EneoPewność" — contracts from 1 Oct to 31 Dec 2026; "Komfort" and "Fachowiec" — contracts from 2 Nov to 31 Dec 2026; "Twój Extra Elektryk 24H" and "Energia dla natury i pszczół" — contracts until 31 Oct 2026; "Podstawowa 2 lata" — contracts until 31 Dec 2026; PGE's "Cennik taryfowy" — open-ended.
+- Price list validity: "EneoPewność" — contracts from 1 Oct to 31 Dec 2026; "Komfort" and "Fachowiec" — contracts from 2 Nov to 31 Dec 2026; "Twój Extra Elektryk 24H" and "Energia dla natury i pszczół" — contracts until 31 Oct 2026; "Podstawowa 2 lata" — contracts until 31 Dec 2026; PGE's "Cennik taryfowy" — open-ended.
 
 **Upgrading from v0.3: the comprehensive-offer entities are renamed.** The scenario key now contains the offer id: `kompleksowa_G12` became `kompleksowa_enea_2026_wybor_G12` (likewise for G11, G12w, and for both the `razem`/total and `roznica`/difference entities). After the update the old Enea-offer entities disappear from the registry and new ones, with new IDs, are created in their place. **Update any automations, templates and cards that referenced the old entities**. Pstryk and own-price-list entities are unchanged.
 

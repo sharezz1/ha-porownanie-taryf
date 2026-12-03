@@ -40,7 +40,6 @@ def test_godziny_i_domyslna_data():
 def test_klucze_i_etykiety():
     assert klucze_scenariuszy(K) == [
         "pstryk_G11", "pstryk_G12", "pstryk_G12w", "pstryk_G12sezON", "pstryk_G13active",
-        "kompleksowa_enea_2026_wybor_G11", "kompleksowa_enea_2026_wybor_G12", "kompleksowa_enea_2026_wybor_G12w",
         "kompleksowa_enea_eneopewnosc_2026_G11", "kompleksowa_enea_eneopewnosc_2026_G12",
         "kompleksowa_enea_eneopewnosc_2026_G12w", "kompleksowa_enea_eneopewnosc_2026_G12sezON",
         "kompleksowa_enea_eneopewnosc_2026_G13active",
@@ -56,7 +55,7 @@ def test_klucze_i_etykiety():
         "kompleksowa_energa_podstawowa_2026_G11", "kompleksowa_energa_podstawowa_2026_G12", "kompleksowa_energa_podstawowa_2026_G12w",
         "cennik_G12"]
     assert etykieta("pstryk_G12", K) == "Pstryk + G12"
-    assert etykieta("kompleksowa_enea_2026_wybor_G12", K) == "Enea prawo wyboru + G12"
+    assert etykieta("kompleksowa_enea_komfort_2026_G12", K) == "Enea Komfort + G12"
     assert etykieta("kompleksowa_enea_eneopewnosc_2026_G12sezON", K) == "Enea EneoPewność + G12sezON"
     assert etykieta("kompleksowa_tauron_extra_2026_G12", K) == "Tauron Twój Extra Elektryk 24H + G12"
     assert etykieta("kompleksowa_energa_podstawowa_2026_G11", K) == "Energa Podstawowa 2 lata + G11"
@@ -65,7 +64,7 @@ def test_klucze_i_etykiety():
 
 def test_grupa_sprzedawca_taryfa():
     assert grupa_scenariusza("pstryk_G12") == "pstryk"
-    assert grupa_scenariusza("kompleksowa_enea_2026_wybor_G12") == grupa_scenariusza("cennik_G12") == "kompleksowa"
+    assert grupa_scenariusza("kompleksowa_enea_komfort_2026_G12") == grupa_scenariusza("cennik_G12") == "kompleksowa"
     assert sprzedawca_scenariusza("pstryk_G12", K) == "Pstryk"
     assert sprzedawca_scenariusza("kompleksowa_enea_eneopewnosc_2026_G11", K) == "Enea"
     assert sprzedawca_scenariusza("cennik_G12", K) == "Enea"
@@ -75,7 +74,7 @@ def test_grupa_sprzedawca_taryfa():
 
 def test_id_oferty_scenariusza():
     assert id_oferty_scenariusza("pstryk_G12") == ""
-    assert id_oferty_scenariusza("kompleksowa_enea_2026_wybor_G12") == "enea_2026_wybor"
+    assert id_oferty_scenariusza("kompleksowa_enea_komfort_2026_G12") == "enea_komfort_2026"
     assert id_oferty_scenariusza("kompleksowa_enea_eneopewnosc_2026_G12sezON") == "enea_eneopewnosc_2026"
     assert id_oferty_scenariusza("cennik_G12") == "cennik"
 
@@ -91,7 +90,7 @@ def test_policz_agregaty_pstryk():
 
 def test_cennik_scenariusza():
     assert cennik_scenariusza("pstryk_G12", K) is None
-    assert cennik_scenariusza("kompleksowa_enea_2026_wybor_G12", K) is SPRZEDAWCY["enea_2026_wybor"]
+    assert cennik_scenariusza("kompleksowa_enea_komfort_2026_G12", K) is SPRZEDAWCY["enea_komfort_2026"]
     assert cennik_scenariusza("kompleksowa_enea_eneopewnosc_2026_G12sezON", K) is SPRZEDAWCY["enea_eneopewnosc_2026"]
     assert cennik_scenariusza("cennik_G12", K) is K.cennik
 
@@ -108,11 +107,6 @@ def test_policz_wrzesien():
     assert g.ostrzezenia == ()
     assert w.scenariusze["pstryk_G11"].razem == pytest.approx(745.93596)
     assert w.scenariusze["pstryk_G12sezON"].razem == pytest.approx(710.78994)
-    kg12, kg11, kg12w = (w.scenariusze[f"kompleksowa_enea_2026_wybor_{t}"] for t in ("G12", "G11", "G12w"))
-    assert kg12.razem == pytest.approx(714.32004) and kg12.tarcza == 0.0 and kg12.sprzedaz_przed == pytest.approx(446.3301)
-    assert kg11.razem == pytest.approx(763.26666) and kg12w.razem == pytest.approx(713.89569)
-    assert "kompleksowa_enea_2026_wybor_G12sezON" not in w.scenariusze
-    assert "kompleksowa_enea_2026_wybor_G13active" not in w.scenariusze
     for t, brutto, razem in (("G11", 457.9782, 761.11416), ("G12", 440.09646, 708.0864),
                              ("G12w", 447.90819, 701.67318), ("G12sezON", 449.21076, 717.2007), ("G13active", 459.07413, 748.22991)):
         e = w.scenariusze[f"kompleksowa_enea_eneopewnosc_2026_{t}"]
